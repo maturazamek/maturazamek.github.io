@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maturitní web</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#eef2f7;color:#1c2733;line-height:1.5}
+header{background:#0067c0;color:#fff;padding:32px 16px;text-align:center}
+header h1{margin:0 0 6px;font-size:1.9rem}
+header p{margin:0;opacity:.9}
+nav{position:sticky;top:0;z-index:5;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08);padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+nav a{text-decoration:none;color:#0067c0;font-weight:600;padding:6px 16px;border-radius:20px;border:2px solid #0067c0}
+nav a:hover{background:#0067c0;color:#fff}
+nav a.soon{color:#5b6b7c;border-color:#c5d0dc}
+nav a.soon:hover{background:#c5d0dc;color:#1c2733}
+main{max-width:800px;margin:0 auto;padding:24px 16px 50px}
+section.predmet{scroll-margin-top:70px;background:#fff;border-radius:14px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+section.predmet+section.predmet{margin-top:24px}
+h2{margin:0 0 4px;font-size:1.5rem;color:#0067c0}
+.sub{margin:0 0 16px;color:#5b6b7c;font-size:.95rem}
+h3{margin:22px 0 10px;font-size:1.15rem;border-bottom:2px solid #d5dde8;padding-bottom:4px}
+h4{margin:14px 0 8px;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:#5b6b7c}
+ul{list-style:none;margin:0;padding:0}
+li{margin-bottom:10px}
+a.kviz{display:block;background:#f6f9fc;border-radius:10px;padding:13px 18px;text-decoration:none;color:inherit;border-left:6px solid #0067c0}
+a.kviz:hover{background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+a.kviz b{display:block;color:#0067c0;font-size:1.02rem}
+a.kviz span{font-size:.88rem;color:#5b6b7c}
+a.kviz.mat{border-left-color:#1e8e3e}
+a.kviz.mat b{color:#1e8e3e}
+a.kviz.mat b::after{content:"PDF";display:inline-block;margin-left:8px;padding:1px 7px;border-radius:5px;background:#e6f4ea;color:#1e8e3e;font-size:.72rem;font-weight:700;vertical-align:middle}
+.empty{padding:18px;border:2px dashed #c5d0dc;border-radius:10px;color:#5b6b7c;text-align:center}
+</style>
+</head>
+<body>
+<header><h1>Maturitní web</h1><p>Zde se nachází kvízy a studijní materiál</p></header>
+
+<nav>
+<a href="#eos">EOS</a>
+<a class="soon" href="#ect">EČT</a>
+<a class="soon" href="#epo">EPO</a>
+<a class="soon" href="#epr">EPR</a>
+<a class="soon" href="#eps">EPS</a>
+<a class="soon" href="#vte">VTE</a>
+</nav>
+
+<main>
+
+<section class="predmet" id="eos">
+<h2>EOS</h2>
+<p class="sub">Operační systémy</p>
+
+<h3>Windows</h3>
+<h4>Kvízy</h4>
+<ul>
+<li><a class="kviz" href="kviz-instalace-windows.html"><b>1. Instalace a konfigurace OS Windows</b><span>17 otázek · ABCD · zpětná vazba po každé odpovědi</span></a></li>
+<li><a class="kviz" href="kviz-pokrocila-sprava-windows.html"><b>2. Pokročilá správa OS Windows</b><span>20 otázek · ABCD i výběr více odpovědí · zpětná vazba po každé odpovědi</span></a></li>
+<li><a class="kviz" href="kviz-sprava-serveru-windows.html"><b>3. Správa serveru v OS Windows</b><span>26 otázek · ABCD i výběr více odpovědí · zpětná vazba po každé odpovědi</span></a></li>
+<li><a class="kviz" href="kviz-souhrnny-windows.html"><b>4. Souhrnný kvíz – správa OS Windows</b><span>30 otázek · ABCD i výběr více odpovědí · zpětná vazba po každé odpovědi</span></a></li>
+<!-- Další kvízy k Windows přidej sem jako další <li> -->
+</ul>
+<h4>Studijní materiál</h4>
+<ul>
+<li><a class="kviz mat" href="materialy/OSWindows-instakonfig.pdf" target="_blank" rel="noopener"><b>Instalace a konfigurace OS Windows (klientská stanice)</b><span>Studijní materiál · otevře se v nové záložce</span></a></li>
+<li><a class="kviz mat" href="materialy/OSWindows-pokrocila-sprava.pdf" target="_blank" rel="noopener"><b>Pokročilá správa OS Windows</b><span>Studijní materiál · otevře se v nové záložce</span></a></li>
+<li><a class="kviz mat" href="materialy/OSWindows-sprava-serveru.pdf" target="_blank" rel="noopener"><b>Správa serveru v OS Windows</b><span><i>prozatímní</i> · Studijní materiál · otevře se v nové záložce</span></a></li>
+<!-- Další materiály k Windows přidej sem jako další <li> -->
+</ul>
+
+<h3>GNU/Linux</h3>
+<h4>Kvízy</h4>
+<ul>
+<li><a class="kviz" href="kviz-gnulinux.html"><b>Operační systém GNU/Linux</b><span>20 otázek · ABCD i výběr více odpovědí · zpětná vazba po každé odpovědi</span></a></li>
+<!-- Další kvízy k Linuxu přidej sem jako další <li> -->
+</ul>
+<h4>Studijní materiál</h4>
+<ul>
+<li><a class="kviz mat" href="materialy/gnulinux-klient.pdf" target="_blank" rel="noopener"><b>Operační systém GNU/Linux (klient)</b><span>Studijní materiál · otevře se v nové záložce</span></a></li>
+<!-- Další materiály k Linuxu přidej sem jako další <li> -->
+</ul>
+</section>
+
+<section class="predmet" id="ect">
+<h2>EČT</h2>
+<p class="sub">Číslicová technika</p>
+<div class="empty">Obsah se připravuje.</div>
+</section>
+
+<section class="predmet" id="epo">
+<h2>EPO</h2>
+<p class="sub">Elektronické počítače</p>
+<div class="empty">Obsah se připravuje.</div>
+</section>
+
+<section class="predmet" id="epr">
+<h2>EPR</h2>
+<p class="sub">Programování</p>
+<div class="empty">Obsah se připravuje.</div>
+</section>
+
+<section class="predmet" id="eps">
+<h2>EPS</h2>
+<p class="sub">Počítačové sítě</p>
+<div class="empty">Obsah se připravuje.</div>
+</section>
+
+<section class="predmet" id="vte">
+<h2>VTE</h2>
+<p class="sub">Výpočetní technika</p>
+<div class="empty">Obsah se připravuje.</div>
+</section>
+
+</main>
+</body>
+</html>

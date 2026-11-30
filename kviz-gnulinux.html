@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kvíz – Operační systém GNU/Linux</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#eef2f7;color:#1c2733;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 50px}
+a.back{color:#0067c0;text-decoration:none;font-size:.95rem}
+h1{font-size:1.5rem;margin:.6rem 0 .3rem}
+.bar{height:8px;background:#d5dde8;border-radius:4px;overflow:hidden;margin:14px 0}
+.bar i{display:block;height:100%;width:0;background:#0067c0;transition:width .3s}
+.card{background:#fff;border-radius:12px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.meta{color:#5b6b7c;font-size:.9rem;margin-bottom:6px}
+.q{font-size:1.15rem;font-weight:600;margin:0 0 14px}
+.hint{font-size:.85rem;color:#0067c0;margin:-8px 0 12px}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border:2px solid #d5dde8;border-radius:9px;margin-bottom:9px;cursor:pointer}
+label.opt:hover{border-color:#7fb2e5}
+label.opt.sel{border-color:#0067c0;background:#eaf3fc}
+label.opt.ok{border-color:#1e8e3e;background:#e6f4ea}
+label.opt.bad{border-color:#d93025;background:#fce8e6}
+label.opt input{margin-top:5px}
+button{font:inherit;font-weight:600;background:#0067c0;color:#fff;border:0;border-radius:8px;padding:11px 22px;cursor:pointer}
+button:disabled{background:#a9b8c8;cursor:not-allowed}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.show{display:flex}
+.box{background:#fff;border-radius:12px;max-width:480px;width:100%;padding:22px;border-top:6px solid #1e8e3e;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.box.bad{border-top-color:#d93025}
+.box h2{margin:0 0 8px;font-size:1.25rem}
+.box p{margin:0 0 16px}
+.res{text-align:center}
+.res .big{font-size:2.6rem;font-weight:700;color:#0067c0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">← Zpět na obsah</a>
+<h1>Operační systém GNU/Linux</h1>
+<div class="bar"><i id="pb"></i></div>
+<div class="card" id="card"></div>
+</div>
+<div class="modal" id="modal"><div class="box" id="box"><h2 id="mt"></h2><p id="me"></p><button id="mn">Pokračovat</button></div></div>
+
+<script>
+var Q=[{"q": "Co je správně označeno jako „Linux“ a co jako „GNU/Linux“?", "e": "Linux je jádro, které řídí procesy, paměť, hardware, soubory a síť (začal ho psát Linus Torvalds roku 1991). Celý systém s nástroji kolem jádra se správně nazývá GNU/Linux.", "o": ["Linux je jádro (kernel) vyvíjené od roku 1991, GNU/Linux je označení celého operačního systému", "Linux je celý operační systém vyvíjený od roku 1991, GNU/Linux označuje jen jeho jádro", "Linux je distribuce vytvořená Linusem Torvaldsem v roce 1985, GNU/Linux je její komerční verze", "Linux je grafické prostředí nad jádrem GNU, GNU/Linux je název jeho nejrozšířenější distribuce"], "c": [0]}, {"q": "Co je distribuce GNU/Linux?", "e": "Distribuce (Debian, Ubuntu, Fedora, Mint…) je hotový, udržovaný produkt. Liší se správcem balíčků, grafickým prostředím i zaměřením.", "o": ["Jeden konkrétní program pro správu balíčků, který distribuuje aplikace z repozitáře mezi uživatele", "Grafické prostředí, například KDE nebo GNOME, které lze nainstalovat na jakýkoli operační systém", "Samotné linuxové jádro doplněné o ovladače, které se instaluje na disk a spouští přímo z BIOSu", "Sestavený celek na linuxovém jádře: nástroje, instalátor, správce balíčků, aplikace a případně grafické prostředí"], "c": [3]}, {"q": "Co znamená pojem OSS (open-source software)?", "e": "Open source neznamená „bez pravidel“. Licence stanoví podmínky úprav a šíření. Zdarma být může, ale nemusí.", "o": ["Software, který je vždy zdarma a jehož zdrojový kód smí kdokoli měnit i bez ohledu na licenci", "Software dostupný jen ve formě binárních souborů, který může autor kdykoli zpoplatnit nebo zakázat", "Software, jehož zdrojový kód je veřejný, ale měnit a šířit ho smí výhradně původní autor", "Software s dostupným zdrojovým kódem, který lze za stanovených licenčních podmínek používat, studovat, měnit a šířit"], "c": [3]}, {"q": "Které 3 tvrzení o distribucích jsou pravdivá? (vyber 3)", "e": "Kali Linux je zaměřen na bezpečnostní testování, ne na začátečníky. Arch je nezávislá distribuce a Debian je jedna z nejstarších.", "o": ["Arch vychází z Debianu a je nejstarší distribucí", "Fedora je podporována společností Red Hat", "Ubuntu vychází z Debianu", "Kali Linux je určen pro běžné uživatele a začátečníky", "Mint je uživatelsky přívětivý a vhodný pro začátečníky"], "c": [1, 2, 4], "t": "m"}, {"q": "Které tvrzení o souborových systémech je správné?", "e": "ext4 a Btrfs jsou otevřené systémy, NTFS patří Microsoftu. Windows bez doplňků disk z Linuxu nepřečte a Linux umí NTFS číst přes ovladače.", "o": ["Linux běžně používá NTFS, Windows ext4 a Btrfs; oba systémy čtou disky toho druhého bez doplňků", "Linux běžně používá NTFS a exFAT, Windows ext4; ext4 je patentovaný souborový systém firmy Microsoft", "Linux používá ext4 a Btrfs, Windows NTFS; Windows disky s ext4 přečte nativně, Linux NTFS nikdy", "Linux běžně používá ext4 nebo Btrfs, Windows NTFS; Windows nativně disky s ext4 nepřečte"], "c": [3]}, {"q": "Jak se v Linuxu připojí další disk nebo oddíl?", "e": "V Linuxu je jediný strom s kořenem /. Disky se do něj připojují jako složky, tedy bez písmen C:\\ a D:\\. Takto lze oddělit systém a data nebo rozšířit kapacitu.", "o": ["Dostane písmeno jednotky, například D:\\, a objeví se vedle kořenového adresáře /", "Připojí se do složky /dev, kde pro každý oddíl vznikne vlastní kořenový adresář /", "Automaticky se zkopíruje do složky /home a původní oddíl se poté odpojí od systému", "Připojí se (mountuje) do libovolné složky pod kořenem /, například do /mnt"], "c": [3]}, {"q": "Ve které složce najdeš konfigurační soubory systému a nainstalovaných programů?", "e": "/etc obsahuje konfigurace. /dev jsou soubory zařízení, /var proměnlivá data (logy) a /usr programy a knihovny.", "o": ["/var", "/etc", "/dev", "/usr"], "c": [1]}, {"q": "Co je složka /root?", "e": "Pozor na zmatení: kořen systému je /, složka /root patří uživateli root. Domovské složky ostatních jsou v /home.", "o": ["Kořenový adresář celého souborového systému, ve kterém jsou všechny ostatní složky", "Složka, do které se ukládají domovské složky všech běžných uživatelů systému", "Domovská složka správce systému, oddělená od složek běžných uživatelů v /home", "Dočasná složka správce, jejíž obsah se po každém restartu automaticky smaže"], "c": [2]}, {"q": "Které 3 přiřazení složek k jejich významu jsou správná? (vyber 3)", "e": "Domovské složky jsou v /home. V /usr jsou uživatelské programy a knihovny (obdoba Program Files). V /bin jsou základní příkazy (ls, cp, bash), konfigurace je v /etc.", "o": ["/bin – konfigurační soubory celého systému", "/dev – soubory reprezentující připojený hardware (disky, USB)", "/var – proměnlivá data (logy, databáze, mezipaměť)", "/usr – domovské složky jednotlivých uživatelů", "/tmp – dočasné soubory, po restartu se obvykle mažou"], "c": [1, 2, 4], "t": "m"}, {"q": "Který příkaz přesune soubory prvni.txt a druhy.txt jedním příkazem do složky nove?", "e": "mv přesouvá a poslední argument je cíl. cp soubory zkopíruje a originály zůstanou. rm maže.", "o": ["cp prvni.txt druhy.txt nove/", "mv nove/ prvni.txt druhy.txt", "rm prvni.txt druhy.txt nove/", "mv prvni.txt druhy.txt nove/"], "c": [3]}, {"q": "Soubor paty.txt už obsahuje text. Co udělá echo \"Další řádek\" >> paty.txt?", "e": "> přepíše soubor, >> připojí na konec. Rozdíl jednoho znaku rozhoduje o tom, zda přijdeš o data.", "o": ["Vytvoří nový soubor paty.txt.bak s novým textem a původní soubor ponechá", "Vypíše text na obrazovku a obsah souboru ponechá beze změny", "Připojí nový řádek na konec souboru a původní text zůstane zachován", "Přepíše celý soubor novým textem a původní obsah se nenávratně smaže"], "c": [2]}, {"q": "Který příkaz smaže složku projekt včetně veškerého obsahu bez dotazů na potvrzení?", "e": "rm -rf maže rekurzivně a bez ptaní, proto je nebezpečný. rmdir smaže jen prázdnou složku a rm bez -r složku nesmaže.", "o": ["rmdir -f projekt", "rm -rf projekt", "rmdir projekt", "rm projekt"], "c": [1]}, {"q": "Co dělá volba -p u příkazu mkdir -p ~/test?", "e": "-p znamená parents. Hodí se ve skriptech, protože opakované spuštění nevyvolá chybu. K přechodu do složky slouží cd.", "o": ["Vytvoří složku jen tehdy, když už existuje nadřazená složka, jinak vypíše chybu", "Vytvoří složku a hned do ní přejde, takže další příkaz už běží uvnitř nové složky", "Vytvoří i chybějící nadřazené složky a nehlásí chybu, pokud složka už existuje", "Vytvoří složku s ochranou proti smazání a zakáže ostatním uživatelům přístup k ní"], "c": [2]}, {"q": "Který příkaz vypíše obsah složky včetně skrytých souborů v dlouhém formátu?", "e": "-a zobrazí i skryté soubory (začínají tečkou), -l dlouhý výpis. -S řadí podle velikosti, -R vypisuje podsložky a -t řadí podle data změny.", "o": ["ls -lR", "ls -la", "ls -lS", "ls -lt"], "c": [1]}, {"q": "Ve skriptu je podmínka if [ -n \"$nalezeno\" ]; then … Kdy se provede větev then?", "e": "-n testuje, že řetězec není prázdný. Pokud find nic nenajde, proměnná zůstane prázdná a provede se větev else.", "o": ["Když soubor v proměnné $nalezeno existuje a uživatel ho smí číst i zapisovat do něj", "Když proměnná $nalezeno není prázdná, tedy příkaz find nějaký soubor našel", "Když proměnná $nalezeno obsahuje číslo větší než nula, které odpovídá počtu nalezených souborů", "Když je proměnná $nalezeno prázdná, tedy příkaz find žádný soubor nenašel a hledání proběhlo bez chyby"], "c": [1]}, {"q": "Čím se liší sudo apt update od sudo apt upgrade?", "e": "U apt je to dvojice: nejdřív update (seznamy), pak upgrade (balíčky). U dnf to neplatí: sudo dnf update je jen starší alias pro sudo dnf upgrade.", "o": ["update aktualizuje jádro systému, upgrade aktualizuje pouze aplikace z grafického centra softwaru", "update obnoví seznamy balíčků z repozitáře, upgrade nainstaluje novější verze již nainstalovaných balíčků", "Oba příkazy dělají totéž; update se používá na Debianu a upgrade na Fedoře s dnf", "update nainstaluje novější verze nainstalovaných balíčků, upgrade jen obnoví seznamy balíčků z repozitáře"], "c": [1]}, {"q": "Co je balíček a co je repozitář?", "e": "Správce balíčků (apt, dnf, pacman) stáhne z repozitáře balíček i jeho závislosti. Například sudo apt install nano nainstaluje editor i vše, co potřebuje.", "o": ["Balíček je ISO soubor distribuce, repozitář je USB disk, ze kterého se systém instaluje do počítače", "Balíček je program se závislostmi, repozitář je server distribuce s balíčky, z něhož je stahuje správce balíčků", "Balíček je server distribuce s programy, repozitář je jeden program spolu se seznamem jeho závislostí", "Balíček je instalátor stažený z webu výrobce, repozitář je složka, do které ho uložíš a spustíš"], "c": [1]}, {"q": "Příkaz apt install nano skončil chybou kvůli chybějícím právům. Co ho zopakuje s právy správce?", "e": "!! je poslední příkaz, takže sudo !! ho spustí znovu s právy správce. sudo !$ by použilo jen poslední argument (tedy by spustilo nano) a !! sudo je neplatný zápis.", "o": ["sudo history", "!! sudo", "sudo !!", "sudo !$"], "c": [2]}, {"q": "Jak se liší find od grep při hledání?", "e": "find prochází souborový systém a hledá soubory podle názvu, velikosti nebo data. grep hledá řetězec v obsahu souborů.", "o": ["find ~/test -name \"linux.txt\" hledá soubor podle názvu; grep \"Linux\" linux.txt hledá text uvnitř souboru", "find hledá pouze textové soubory podle obsahu, grep hledá pouze složky podle přístupových práv", "grep ~/test -name \"linux.txt\" hledá soubor podle názvu; find \"Linux\" linux.txt hledá text uvnitř souboru", "find i grep hledají jen podle názvu souboru, grep navíc umí procházet složky rekurzivně"], "c": [0]}, {"q": "Proč se složka /zaloha vytvářela příkazem sudo mkdir a poté sudo chown \"$USER\": /zaloha?", "e": "Běžný uživatel nesmí zapisovat do /. Po vytvoření složky přes sudo patří rootovi, takže chown změní vlastníka na přihlášeného uživatele ($USER) a další práce probíhá bez sudo.", "o": ["Bez sudo a chown nelze v Linuxu vytvářet žádné složky, ani ve vlastní domovské složce uživatele", "Příkaz sudo je nutný jen pro vytvoření složek v /home; chown nastaví složce název podle přihlášeného uživatele", "Kořenový adresář / patří rootovi, proto je pro vytvoření nutné sudo; chown pak složku předá běžnému uživateli, aby do ní mohl zapisovat", "Příkaz chown zabrání rootovi v přístupu do složky, aby ji nemohly číst jiné procesy a služby systému"], "c": [2]}];
+var i=0,score=0,sel=[],card=document.getElementById("card");
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function render(){
+ var q=Q[i],m=q.t==="m";sel=[];
+ document.getElementById("pb").style.width=(i/Q.length*100)+"%";
+ var h='<div class="meta">Otázka '+(i+1)+' z '+Q.length+'</div><p class="q">'+esc(q.q)+'</p>';
+ if(m)h+='<p class="hint">Vyber všechny správné odpovědi.</p>';
+ q.o.forEach(function(o,k){h+='<label class="opt" id="o'+k+'"><input type="'+(m?"checkbox":"radio")+'" name="a" value="'+k+'"><span><b>'+"ABCDEF"[k]+')</b> '+esc(o)+'</span></label>'});
+ h+='<button id="go" disabled>Vyhodnotit</button>';
+ card.innerHTML=h;
+ card.querySelectorAll("input").forEach(function(inp){inp.onchange=function(){
+  sel=[].slice.call(card.querySelectorAll("input:checked")).map(function(x){return +x.value});
+  q.o.forEach(function(_,k){document.getElementById("o"+k).classList.toggle("sel",sel.indexOf(k)>-1)});
+  document.getElementById("go").disabled=!sel.length}});
+ document.getElementById("go").onclick=check;
+}
+function check(){
+ var q=Q[i],ok=sel.length===q.c.length&&sel.every(function(s){return q.c.indexOf(s)>-1});
+ if(ok)score++;
+ q.o.forEach(function(_,k){var el=document.getElementById("o"+k);el.classList.remove("sel");
+  if(q.c.indexOf(k)>-1)el.classList.add("ok");else if(sel.indexOf(k)>-1)el.classList.add("bad");
+  el.querySelector("input").disabled=true});
+ document.getElementById("go").disabled=true;
+ document.getElementById("box").className="box"+(ok?"":" bad");
+ document.getElementById("mt").textContent=ok?"✔ Správně!":"✘ Špatně";
+ document.getElementById("me").textContent=q.e;
+ document.getElementById("mn").textContent=i<Q.length-1?"Další otázka":"Zobrazit výsledek";
+ document.getElementById("modal").classList.add("show");
+}
+document.getElementById("mn").onclick=function(){
+ document.getElementById("modal").classList.remove("show");
+ i++;i<Q.length?render():end();
+};
+function end(){
+ document.getElementById("pb").style.width="100%";
+ var p=Math.round(score/Q.length*100);
+ card.innerHTML='<div class="res"><div class="meta">Výsledek</div><div class="big">'+score+' / '+Q.length+'</div><p>Úspěšnost '+p+' % – '+(p>=85?"výborně!":p>=60?"dobrá práce, ještě si zopakuj chyby.":"doporučuji si látku projít znovu.")+'</p><button onclick="i=0;score=0;render()">Zkusit znovu</button> <a class="back" href="index.html" style="margin-left:12px">Zpět na obsah</a></div>';
+}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kvíz – Správa OS Windows – souhrnný kvíz</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#eef2f7;color:#1c2733;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 50px}
+a.back{color:#0067c0;text-decoration:none;font-size:.95rem}
+h1{font-size:1.5rem;margin:.6rem 0 .3rem}
+.bar{height:8px;background:#d5dde8;border-radius:4px;overflow:hidden;margin:14px 0}
+.bar i{display:block;height:100%;width:0;background:#0067c0;transition:width .3s}
+.card{background:#fff;border-radius:12px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.meta{color:#5b6b7c;font-size:.9rem;margin-bottom:6px}
+.q{font-size:1.15rem;font-weight:600;margin:0 0 14px}
+.hint{font-size:.85rem;color:#0067c0;margin:-8px 0 12px}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border:2px solid #d5dde8;border-radius:9px;margin-bottom:9px;cursor:pointer}
+label.opt:hover{border-color:#7fb2e5}
+label.opt.sel{border-color:#0067c0;background:#eaf3fc}
+label.opt.ok{border-color:#1e8e3e;background:#e6f4ea}
+label.opt.bad{border-color:#d93025;background:#fce8e6}
+label.opt input{margin-top:5px}
+button{font:inherit;font-weight:600;background:#0067c0;color:#fff;border:0;border-radius:8px;padding:11px 22px;cursor:pointer}
+button:disabled{background:#a9b8c8;cursor:not-allowed}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.show{display:flex}
+.box{background:#fff;border-radius:12px;max-width:480px;width:100%;padding:22px;border-top:6px solid #1e8e3e;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.box.bad{border-top-color:#d93025}
+.box h2{margin:0 0 8px;font-size:1.25rem}
+.box p{margin:0 0 16px}
+.res{text-align:center}
+.res .big{font-size:2.6rem;font-weight:700;color:#0067c0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">← Zpět na obsah</a>
+<h1>Správa OS Windows – souhrnný kvíz</h1>
+<div class="bar"><i id="pb"></i></div>
+<div class="card" id="card"></div>
+</div>
+<div class="modal" id="modal"><div class="box" id="box"><h2 id="mt"></h2><p id="me"></p><button id="mn">Pokračovat</button></div></div>
+
+<script>
+var Q=[{"q": "Co dělají Secure Boot a TPM při startu systému?", "o": ["Secure Boot ověřuje podpis zavaděče, TPM sám šifruje celý disk bez dalších nástrojů", "Secure Boot ověřuje důvěryhodnost spouštěného zavaděče, TPM chrání klíče a uchovává měření startu", "Secure Boot zálohuje systém, TPM spouští ISO", "Secure Boot je heslo do BIOSu, TPM je antivir"], "c": [1], "e": "UEFI spouští zavaděč, Secure Boot kontroluje jeho podpis a TPM čip bezpečně ukládá klíče (např. pro BitLocker) a měření průběhu startu. Pozor: TPM jen bezpečně uchovává klíče, šifrování disku provádí až BitLocker."}, {"q": "Které 3 tvrzení o Media Creation Tool jsou pravdivá? (vyber 3)", "o": ["Vytvoří instalační USB (min. 8 GB, data na něm se smažou)", "Umí vytvořit i soubor ISO", "Je to oficiální bezplatný nástroj Microsoftu", "Nainstaluje Windows Server 2025", "Zálohuje uživatelská data na disk"], "c": [0, 1, 2], "e": "MCT stáhne Windows a připraví USB nebo ISO. Není to záložní nástroj ani instalátor serverového systému.", "t": "m"}, {"q": "Jak se na klientu liší místní a doménový účet a kde se místní spravuje (Pro edice)?", "o": ["Místní je uložen na daném PC a spravuje se v lusrmgr.msc (Místní uživatelé a skupiny); doménový je v AD DS", "Místní účet je uložen na daném PC a spravuje se v lusrmgr.msc (dostupné i v edici Home); doménový je v AD DS", "Místní účet funguje na všech PC ve firmě", "Místní uživatele spravuje dsa.msc"], "c": [0], "e": "Místní účet existuje jen na jednom počítači (Správa počítače → Místní uživatelé a skupiny, v edici Home chybí). Doménové účty spravuje dsa.msc na řadiči domény. Pozor: lusrmgr.msc v edici Home nenajdeš, proto jedna z možností neplatí."}, {"q": "Který příkaz vytvoří v cmd (jako správce) místní účet Jan?", "o": ["newuser Jan /local", "net user Jan Heslo123 /add", "user create Jan", "net add user Jan"], "c": [1], "e": "net user jméno heslo /add vytvoří místní účet. V PowerShellu má podobnou funkci New-LocalUser, doménové účty se vytvářejí v AD."}, {"q": "Přidal ses do domény, objevilo se „Vítejte v doméně“. Co udělat před prvním přihlášením doménovým účtem?", "o": ["Smazat místní účty", "Restartovat počítač", "Změnit edici na Home", "Vypnout firewall"], "c": [1], "e": "Změna členství v doméně se projeví až po restartu. Pak se lze přihlásit doménovým účtem (DOMÉNA\\uživatel)."}, {"q": "Co vytvoříš ve Správci DHCP ve větvi IPv4, aby server přiděloval adresy z určitého rozsahu?", "o": ["Nový obor (scope), po vytvoření stačí uložit a rozsah se přidělovat začne sám", "Nový obor (scope) a po vytvoření jej aktivuješ", "Novou doménu", "Novou rezervaci"], "c": [1], "e": "V oboru zadáš rozsah adres, masku a volby (brána, DNS) a obor aktivuješ. Rezervace se vytváří až uvnitř existujícího oboru. Obor je po vytvoření nutné ještě aktivovat, jinak server neodpovídá."}, {"q": "Kolik adres zahrnuje DHCP interval 10.0.0.121 až 10.0.0.148 včetně obou krajů?", "o": ["27", "29", "28", "148"], "c": [2], "e": "148 − 121 + 1 = 28. Častá chyba je zapomenout přičíst krajní adresu."}, {"q": "Jaký je rozdíl mezi rezervací a vyloučením (exclusion) v DHCP?", "o": ["Rezervace dá konkrétnímu zařízení (podle MAC) vždy stejnou IP; vyloučení vyřadí adresy z rozsahu, takže je server nepřidělí", "Rezervace dá zařízení stálou IP podle názvu počítače; vyloučení vyřadí adresy z rozsahu", "Vyloučení přidělí zařízení stálou IP, rezervace adresy zakáže", "Rezervace se dělá v DNS, vyloučení v AD"], "c": [0], "e": "Rezervace = stálá IP pro klienta (po získání ze zápůjčky). Vyloučení se hodí pro adresy se statickou konfigurací, které DHCP nesmí rozdat. Pozor: rezervace se váže na MAC adresu, ne na název počítače."}, {"q": "Klient ve Windows po startu získal adresu 169.254.7.33. Co to znamená?", "o": ["Adresu přidělil DHCP server", "DHCP server nebyl dostupný, Windows použil APIPA a klient se díky tomu dostane i na internet", "DHCP server nebyl dostupný, Windows použil APIPA", "Klient má adresu loopback"], "c": [2], "e": "169.254.0.0/16 je rozsah APIPA. Klient komunikuje jen s ostatními APIPA zařízeními, takže se kontroluje DHCP, kabel a síť. APIPA funguje jen v lokální síti mezi zařízeními se stejným rozsahem, na internet přes ni nejdeš."}, {"q": "Který příkaz si ve Windows hned vyžádá novou IP adresu?", "o": ["ipconfig /release", "ipconfig /flushdns", "ipconfig /renew", "ipconfig /all"], "c": [2], "e": "/renew vyžádá novou zápůjčku. /release IP uvolní a /flushdns maže jen DNS cache. Obvykle se použije /release a pak /renew."}, {"q": "Který DNS záznam zjistí k IP adrese jméno serveru a ve které zóně leží záznam A pro jméno intranet?", "o": ["PTR v reverzní zóně; záznam A v zóně forward (zpětný překlad = reverzní)", "A v reverzní zóně; PTR ve forward", "CNAME ve forward; MX v reverzní", "PTR ve forward; A v reverzní"], "c": [0], "e": "Forward zóna překládá jméno na IP (A/AAAA), reverzní zóna IP na jméno (PTR)."}, {"q": "Jméno intranet se nepřekládá. Které 3 kroky jsou dobrý začátek hledání příčiny? (vyber 3)", "o": ["ipconfig /all – zkontrolovat nastavený DNS server", "nslookup intranet – vyzkoušet překlad", "Zkontrolovat záznam A v zóně na DNS serveru", "sfc /scannow", "Přeinstalovat Windows"], "c": [0, 1, 2], "e": "Postup je: ověřit DNS na klientu, vyzkoušet překlad a zkontrolovat záznam na serveru. sfc opravuje systémové soubory a přeinstalace není diagnostika.", "t": "m"}, {"q": "Které 3 tvrzení o Server Core jsou pravdivá? (vyber 3)", "o": ["Nemá klasickou plochu a ovládá se přes příkazový řádek/PowerShell (SConfig)", "Má menší nároky a menší plochu pro útoky", "Lze ho spravovat vzdáleně (RSAT, Windows Admin Center)", "Nelze na něm provozovat DHCP ani DNS", "Je to samostatná edice zdarma"], "c": [0, 1, 2], "e": "Server Core je instalační možnost, ne edice. Role jako DHCP a DNS na něm běží, jen se spravují z příkazové řádky nebo vzdáleně.", "t": "m"}, {"q": "Jaký je rozdíl mezi autentizací a autorizací?", "o": ["Autentizace přidělí oprávnění, autorizace ověří identitu", "Autentizace ověří, kdo jsi; autorizace určí, co smíš", "Jsou to dva názvy pro totéž", "Autentizace se dělá jen v doméně, autorizace jen lokálně"], "c": [1], "e": "Nejdřív se prokážeš (heslo, Kerberos) – autentizace. Pak systém podle oprávnění rozhodne, k čemu máš přístup – autorizace."}, {"q": "Proč se oprávnění ke sdílené složce přidělují skupině, ne jednotlivým uživatelům?", "o": ["Skupiny jsou rychlejší na síti", "Je to nutné kvůli licenci", "Jednodušší správa: při příchodu/odchodu člověka se jen změní členství ve skupině", "Uživatelé nemohou mít oprávnění"], "c": [2], "e": "Oprávnění se nastaví jednou a mění se členstvím. Ke sdílené složce se tak nemusí vracet pro každého uživatele."}, {"q": "Co způsobí blokování dědičnosti na OU a které GPO jím přesto projde?", "o": ["Zablokuje GPO z vyšších úrovní; projdou jen ta, která mají nižší číslo v pořadí propojení (Link order)", "Zablokuje všechna GPO včetně těch propojených na OU", "Zablokuje GPO z vyšších úrovní; projdou jen ta s volbou Vynutit (Enforced)", "Zablokuje jen GPO s volbou Vynutit"], "c": [2], "e": "Block Inheritance zastaví přebírání GPO shora. Zásady označené jako Enforced se ale použijí i přes blokování. Link order řeší prioritu GPO na stejné úrovni. Přes blokování projde jen volba Vynutit (Enforced)."}, {"q": "Organizační jednotku nejde smazat. Co je u ní zapnuté?", "o": ["Atribut jen pro čtení na disku", "Zámek dědičnosti GPO", "Ochrana před náhodným odstraněním (Protect object from accidental deletion)", "Zákaz přihlášení"], "c": [2], "e": "V dsa.msc zapni Zobrazit → Rozšířené funkce a na kartě Objekt ochranu vypni. Pak lze OU smazat."}, {"q": "Účet stážisty se nesmí smazat, ale půl roku se nikdo nesmí přihlásit. Co uděláš?", "o": ["Smažeš ho a vytvoříš nový", "Účet zakážeš (Disable)", "Odebereš ho z OU", "Změníš jméno"], "c": [1], "e": "Zakázaný účet zůstane i s oprávněním a členstvím ve skupinách, ale přihlášení nejde. Po návratu stačí účet povolit."}, {"q": "Jen na jednom serveru (ne v doméně) se nemá vyžadovat Ctrl+Alt+Del. Kde to nastavíš?", "o": ["gpmc.msc – GPO propojené s OU, kde jsou všechny servery", "dsa.msc", "dnsmgmt.msc", "gpedit.msc (místní zásady) nebo secpol.msc"], "c": [3], "e": "gpedit.msc / secpol.msc mění místní zásady jednoho počítače. gpmc.msc spravuje doménová GPO. GPO v OU by se použilo na všechny servery v ní, ne jen na jeden. Místní zásady jsou v gpedit.msc / secpol.msc."}, {"q": "Nové GPO je jen v kontejneru „Objekty zásad skupiny“. Co musíš udělat, aby platilo pro uživatele v OU?", "o": ["Restartovat server", "Propojit (Link) GPO s danou OU", "Smazat starší GPO", "Vypnout firewall"], "c": [1], "e": "GPO v kontejneru jen existuje. Platí až po propojení s doménou, webem nebo OU."}, {"q": "Server má disky v RAID. Které 3 hrozby RAID sám nevyřeší, a proto je potřeba záloha? (vyber 3)", "o": ["Omylem smazané soubory", "Napadení ransomwarem", "Požár nebo krádež serveru", "Selhání jednoho disku v RAID 1", "Selhání jednoho disku v RAID 5"], "c": [0, 1, 2], "e": "RAID řeší jen výpadek disku. Smazání, poškození dat, ransomware nebo zničení serveru zůstanou i v poli, proto je potřeba záloha.", "t": "m"}, {"q": "Která větev registru obsahuje nastavení platná pro všechny uživatele počítače?", "o": ["HKEY_CURRENT_USER", "HKEY_CLASSES_ROOT", "HKEY_LOCAL_MACHINE", "HKEY_USERS\\.DEFAULT jen pro hosty"], "c": [2], "e": "HKLM je pro celý počítač (HW, služby, software). HKCU patří aktuálnímu uživateli."}, {"q": "Které 3 tvrzení o Editoru registru jsou pravdivá? (vyber 3)", "o": ["Spouští se příkazem regedit", "HKEY_CURRENT_USER obsahuje nastavení přihlášeného uživatele", "Před úpravou je vhodné exportovat větev nebo vytvořit bod obnovení", "Registr je textový soubor, který lze bezpečně upravovat v Poznámkovém bloku", "Chybná změna nikdy nepoškodí systém"], "c": [0, 1, 2], "e": "Registr je hierarchická databáze, špatná změna může systém rozbít. Proto se před zásahem dělá záloha.", "t": "m"}, {"q": "Co dělá bod obnovení systému (System Restore)?", "o": ["Zálohuje všechny osobní soubory", "Vrátí systémové soubory, registr a ovladače do dřívějšího stavu, osobní soubory nezálohuje", "Vrátí systémové soubory, registr a ovladače, ale smaže i osobní soubory vytvořené po jeho vytvoření", "Nainstaluje Windows znovu"], "c": [1], "e": "Bod obnovení pomáhá po nevydařené instalaci ovladače nebo programu. Na osobní data je potřeba Historie souborů nebo záloha. Osobní soubory bod obnovení nemění ani nezálohuje."}, {"q": "Plná záloha v pondělí, přírůstkové záložní kopie út–čt, ve čtvrtek se disk rozbil. Co je potřeba pro obnovu?", "o": ["Jen čtvrteční přírůstková", "Plná z pondělí a všechny přírůstkové (út, st, čt), pořadí obnovy není důležité", "Plná z pondělí a čtvrteční přírůstková", "Plná z pondělí a všechny přírůstkové (út, st, čt) v pořadí"], "c": [3], "e": "Přírůstková záloha ukládá změny od poslední zálohy, takže se obnovuje celý řetězec. Rozdílová by vyžadovala jen plnou a poslední rozdílovou. Pořadí důležité je: přírůstky na sebe navazují a musí se obnovit postupně."}, {"q": "Které 3 úlohy se dají řešit ve Správci úloh? (vyber 3)", "o": ["Ukončit nereagující aplikaci", "Sledovat využití CPU, paměti a disku", "Řídit spouštění aplikací při startu", "Upravit GPO domény", "Rozdělit disk na oddíly"], "c": [0, 1, 2], "e": "Správce úloh (Ctrl+Shift+Esc) ukazuje procesy, výkon a spouštění. GPO se řeší v gpmc.msc, oddíly ve Správě disků.", "t": "m"}, {"q": "Který příkaz opraví poškozené systémové soubory Windows?", "o": ["sfc /verifyonly", "sfc /scannow", "ipconfig /flushdns", "gpupdate /force"], "c": [1], "e": "sfc /scannow zkontroluje a opraví chráněné systémové soubory. chkdsk kontroluje souborový systém disku. sfc /verifyonly soubory jen zkontroluje, opravu provede až /scannow."}, {"q": "Který příkaz PowerShellu vypíše běžící procesy?", "o": ["Get-Process", "List-Task", "Show-Run", "Get-Service"], "c": [0], "e": "Get-Process je cmdlet pro procesy (v cmd je obdobou tasklist). Get-Disk vypíše disky. Get-Service vypíše služby, ne procesy. Služba může být spuštěná v rámci procesu, ale nejde o totéž."}, {"q": "Které 3 tvrzení o PowerShellu jsou pravdivá? (vyber 3)", "o": ["Pracuje s objekty, ne jen s textem", "Cmdlety mají tvar Sloveso-Podstatné jméno (např. Get-Service)", "Výstup lze předávat dál rourou (|)", "Funguje jen na Windows Serveru", "Je starší než cmd a bude nahrazen"], "c": [0, 1, 2], "e": "PowerShell je moderní shell pro správu Windows i serverů. Cmd je starší a pracuje s textem.", "t": "m"}, {"q": "Skript .ps1 skončí chybou, že je spouštění skriptů v tomto systému zakázáno. Co je příčina?", "o": ["Chybí .NET Framework", "Zásada spouštění (Execution Policy), např. Restricted – lze změnit přes Set-ExecutionPolicy", "Skript je moc dlouhý", "PowerShell nelze spouštět jako správce"], "c": [1], "e": "Výchozí zásada může skripty blokovat. Změnu (např. RemoteSigned) provede správce příkazem Set-ExecutionPolicy."}];
+var i=0,score=0,sel=[],card=document.getElementById("card");
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function render(){
+ var q=Q[i],m=q.t==="m";sel=[];
+ document.getElementById("pb").style.width=(i/Q.length*100)+"%";
+ var h='<div class="meta">Otázka '+(i+1)+' z '+Q.length+'</div><p class="q">'+esc(q.q)+'</p>';
+ if(m)h+='<p class="hint">Vyber všechny správné odpovědi.</p>';
+ q.o.forEach(function(o,k){h+='<label class="opt" id="o'+k+'"><input type="'+(m?"checkbox":"radio")+'" name="a" value="'+k+'"><span><b>'+"ABCDEF"[k]+')</b> '+esc(o)+'</span></label>'});
+ h+='<button id="go" disabled>Vyhodnotit</button>';
+ card.innerHTML=h;
+ card.querySelectorAll("input").forEach(function(inp){inp.onchange=function(){
+  sel=[].slice.call(card.querySelectorAll("input:checked")).map(function(x){return +x.value});
+  q.o.forEach(function(_,k){document.getElementById("o"+k).classList.toggle("sel",sel.indexOf(k)>-1)});
+  document.getElementById("go").disabled=!sel.length}});
+ document.getElementById("go").onclick=check;
+}
+function check(){
+ var q=Q[i],ok=sel.length===q.c.length&&sel.every(function(s){return q.c.indexOf(s)>-1});
+ if(ok)score++;
+ q.o.forEach(function(_,k){var el=document.getElementById("o"+k);el.classList.remove("sel");
+  if(q.c.indexOf(k)>-1)el.classList.add("ok");else if(sel.indexOf(k)>-1)el.classList.add("bad");
+  el.querySelector("input").disabled=true});
+ document.getElementById("go").disabled=true;
+ document.getElementById("box").className="box"+(ok?"":" bad");
+ document.getElementById("mt").textContent=ok?"✔ Správně!":"✘ Špatně";
+ document.getElementById("me").textContent=q.e;
+ document.getElementById("mn").textContent=i<Q.length-1?"Další otázka":"Zobrazit výsledek";
+ document.getElementById("modal").classList.add("show");
+}
+document.getElementById("mn").onclick=function(){
+ document.getElementById("modal").classList.remove("show");
+ i++;i<Q.length?render():end();
+};
+function end(){
+ document.getElementById("pb").style.width="100%";
+ var p=Math.round(score/Q.length*100);
+ card.innerHTML='<div class="res"><div class="meta">Výsledek</div><div class="big">'+score+' / '+Q.length+'</div><p>Úspěšnost '+p+' % – '+(p>=85?"výborně!":p>=60?"dobrá práce, ještě si zopakuj chyby.":"doporučuji si látku projít znovu.")+'</p><button onclick="i=0;score=0;render()">Zkusit znovu</button> <a class="back" href="index.html" style="margin-left:12px">Zpět na obsah</a></div>';
+}
+render();
+</script>
+</body>
+</html>

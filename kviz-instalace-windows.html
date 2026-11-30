@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kvíz – Instalace a konfigurace OS Windows</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#eef2f7;color:#1c2733;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 50px}
+a.back{color:#0067c0;text-decoration:none;font-size:.95rem}
+h1{font-size:1.5rem;margin:.6rem 0 .3rem}
+.bar{height:8px;background:#d5dde8;border-radius:4px;overflow:hidden;margin:14px 0}
+.bar i{display:block;height:100%;width:0;background:#0067c0;transition:width .3s}
+.card{background:#fff;border-radius:12px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.meta{color:#5b6b7c;font-size:.9rem;margin-bottom:6px}
+.q{font-size:1.15rem;font-weight:600;margin:0 0 14px}
+.hint{font-size:.85rem;color:#0067c0;margin:-8px 0 12px}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border:2px solid #d5dde8;border-radius:9px;margin-bottom:9px;cursor:pointer}
+label.opt:hover{border-color:#7fb2e5}
+label.opt.sel{border-color:#0067c0;background:#eaf3fc}
+label.opt.ok{border-color:#1e8e3e;background:#e6f4ea}
+label.opt.bad{border-color:#d93025;background:#fce8e6}
+label.opt input{margin-top:5px}
+button{font:inherit;font-weight:600;background:#0067c0;color:#fff;border:0;border-radius:8px;padding:11px 22px;cursor:pointer}
+button:disabled{background:#a9b8c8;cursor:not-allowed}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.show{display:flex}
+.box{background:#fff;border-radius:12px;max-width:480px;width:100%;padding:22px;border-top:6px solid #1e8e3e;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.box.bad{border-top-color:#d93025}
+.box h2{margin:0 0 8px;font-size:1.25rem}
+.box p{margin:0 0 16px}
+.res{text-align:center}
+.res .big{font-size:2.6rem;font-weight:700;color:#0067c0}
+.box{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto}
+label.opt span{overflow-wrap:anywhere}
+html{-webkit-text-size-adjust:100%}
+button,label.opt{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (max-width:600px){
+.wrap{padding:14px 10px 40px}
+h1{font-size:1.25rem}
+.card{padding:16px 14px;border-radius:10px}
+.q{font-size:1.05rem}
+label.opt{padding:12px 11px;font-size:.97rem}
+label.opt input{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+#go,.box button{width:100%;padding:13px}
+.modal{align-items:flex-end;padding:0}
+.box{max-width:none;border-radius:14px 14px 0 0;max-height:85vh;max-height:85dvh}
+.res .big{font-size:2.2rem}
+.res button{width:100%;margin-bottom:12px}
+.res a.back{display:block;margin:0!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">← Zpět na obsah</a>
+<h1>Instalace a konfigurace OS Windows</h1>
+<div class="bar"><i id="pb"></i></div>
+<div class="card" id="card"></div>
+</div>
+<div class="modal" id="modal"><div class="box" id="box"><h2 id="mt"></h2><p id="me"></p><button id="mn">Pokračovat</button></div></div>
+
+<script>
+var Q=[
+{q:"Co je to edice Windows?",o:["Jazyková mutace systému","Verze systému s odlišnou sadou funkcí a licenčními podmínkami (např. Home, Pro, Enterprise)","Číslo sestavení (build) systému","Typ procesoru, pro který je systém určen"],c:[1],e:"Edice určuje, jaké funkce systém obsahuje a pro koho je určen (domácí uživatelé, firmy, školy). Jazyk, build a architektura procesoru jsou jiné parametry."},
+{q:"Jaký je rozdíl mezi klientským a serverovým OS Windows?",o:["Klientský je určen pro koncové uživatele a práci na PC, serverový poskytuje služby (AD, DHCP, DNS, sdílení souborů) dalším zařízením v síti","Serverový OS je jen dražší verze klientského se stejnými funkcemi","Klientský OS lze nainstalovat pouze na notebooky","Serverový OS slouží výhradně k hraní her online"],c:[0],e:"Klientský Windows (10/11) slouží k běžné práci. Windows Server je optimalizovaný pro stabilní provoz síťových rolí a služeb pro mnoho uživatelů zároveň."},
+{q:"Které 3 vlastnosti má edice Pro oproti Home? (vyber 3 správné)",t:"m",o:["Šifrování disku BitLockerem","Možnost připojení do domény","Hostitel vzdálené plochy (RDP server)","Služba Windows Update","Podpora spouštění v režimu UEFI"],c:[0,1,2],e:"Edice Pro přidává BitLocker, připojení do domény (Active Directory) a možnost přijímat připojení vzdálené plochy. Windows Update i UEFI podporují obě edice."},
+{q:"Co znamená soubor ISO?",o:["Instalační balíček určený jen pro servery","Zálohu uživatelských dat","Obraz disku – celý obsah optického disku uložený v jednom souboru","Soubor s ovladači zařízení"],c:[2],e:"ISO je obraz (kopie) disku, např. DVD. Používá se k vytvoření instalačního USB, připojení do virtuálního stroje nebo vypálení na disk."},
+{q:"Proč moderní počítače využívají firmware UEFI oproti klasickému BIOSu?",o:["UEFI je pouze jiný název pro BIOS","UEFI umí jen starší disky s MBR","UEFI nepotřebuje žádný operační systém","UEFI podporuje disky GPT nad 2 TB, Secure Boot, rychlejší start a grafické rozhraní"],c:[3],e:"UEFI je modernější nástupce BIOSu: podporuje GPT, velké disky, zabezpečený start (Secure Boot), rychlejší spouštění a přehlednější nastavení."},
+{q:"Jaký je rozdíl mezi čistou instalací a in-place upgradem?",o:["Čistá instalace se spouští vždy z běžícího Windows, in-place upgrade pouze z bootovacího USB","In-place upgrade se spouští z běžícího systému a zachová data; čistá instalace zachová aplikace, ale smaže uživatelské soubory","In-place upgrade vždy smaže data, ale zachová ovladače; čistá instalace zachová vše","Čistá instalace smaže systémový oddíl a nainstaluje Windows znovu; in-place upgrade se spouští z běžícího systému a zachová data, aplikace i nastavení"],c:[3],e:"Čistá instalace (typicky z USB po startu z média) formátuje systémový oddíl, takže přijdete o data i aplikace, ale získáte „čistý start“. In-place upgrade se spouští přímo z běžícího Windows a vše zachová. Čistá instalace tedy nezachovává aplikace ani soubory na systémovém oddílu."},
+{q:"Správce IT používá ve firmě při instalaci OS soubor autounattend.xml. K čemu mu slouží?",o:["Obsahuje licenční smlouvu Windows","Je to odpovědní soubor pro automatizovanou (bezobslužnou) instalaci – předvyplní jazyk, rozdělení disku, účet apod.","Ukládá zálohu registru","Slouží ke stažení aktualizací"],c:[1],e:"Soubor autounattend.xml odpovídá za instalátor na jeho otázky, takže instalace proběhne bez zásahu uživatele. Hodí se pro hromadné nasazení na mnoho počítačů."},
+{q:"V čem se liší místní a doménový účet?",o:["Místní účet funguje jen na daném počítači, doménový je spravován centrálně (Active Directory) a funguje na počítačích v doméně","Doménový účet nelze chránit heslem","Místní účet funguje na všech počítačích ve firmě","Žádný rozdíl neexistuje"],c:[0],e:"Místní účet je uložený jen v daném PC. Doménový účet spravuje správce centrálně na doménovém řadiči, takže se uživatel může přihlásit na kterémkoli počítači v doméně."},
+{q:"Můžeme používat OS Windows bez kódu Product Key?",o:["Ne, instalátor Windows klíč vždy vyžaduje, jinak instalaci neumožní","Ano, ale jen 30 dní zkušební doby, poté se systém přestane spouštět","Ano, ale neaktivovaný systém nedostává žádné aktualizace, ani bezpečnostní","Ano, systém lze nainstalovat a používat neaktivovaný (vodoznak, omezená personalizace); aktivaci lze doplnit kdykoli později"],c:[3],e:"Instalátor umožňuje klíč přeskočit. Neaktivovaný Windows nemá časový limit a stále dostává aktualizace, ale zobrazí vodoznak a omezí personalizaci. Aktivaci lze provést později zadáním klíče nebo digitální licencí."},
+{q:"Je nutná aktualizace ovladačů? A pokud ano, proč?",o:["Ne, ovladače se nikdy nemění a po instalaci už fungují navždy","Ano, aktuální ovladače opravují chyby, zlepšují výkon a zajišťují kompatibilitu a bezpečnost hardwaru","Ne, ovladače jsou potřeba jen u tiskáren","Ano, protože jinak by přestala fungovat klávesnice po 30 dnech"],c:[1],e:"Aktualizace ovladačů opravují chyby, zvyšují výkon a stabilitu a zavírají bezpečnostní díry. Tvrzení, že ovladače se nemění nebo jsou potřeba jen u tiskáren, neplatí; ovladače potřebuje veškerý hardware."},
+{q:"Jaký je příkaz pro spuštění Správce zařízení?",o:["services.msc","diskmgmt.msc","devmgmt.msc","compmgmt.exe"],c:[2],e:"devmgmt.msc otevře Správce zařízení (Device Manager). services.msc = Služby, diskmgmt.msc = Správa disků."},
+{q:"Co přiděluje DHCP server?",o:["Hesla uživatelům","Licenční klíče Windows","Doménová jména webovým stránkám","Síťovou konfiguraci klientům: IP adresu, masku, bránu a DNS server"],c:[3],e:"DHCP automaticky přiděluje klientům IP adresu, masku podsítě, výchozí bránu a adresu DNS serveru, takže se nemusí nastavovat ručně."},
+{q:"Jakým nástrojem se ve Windows šifruje celý disk (včetně systémového oddílu)?",o:["EFS – šifrovací systém souborů","Windows Hello","BitLocker","Secure Boot"],c:[2],e:"BitLocker šifruje celé svazky (v edicích Pro a vyšších) a často využívá čip TPM. EFS šifruje jen jednotlivé soubory a složky, Windows Hello je přihlašování biometrikou/PINem a Secure Boot chrání proces startu před nepodepsaným kódem, nešifruje data."},
+{q:"Co znamená chyba o GPT při instalaci („vybraný disk není typu GPT“)?",o:["Disk je poškozený a musí se vyměnit","Počítač je spuštěn v režimu UEFI, ale disk má styl oddílů MBR – je potřeba jej převést na GPT nebo přepnout do Legacy/CSM","Chybí ovladač grafické karty","Instalační USB je příliš malé"],c:[1],e:"UEFI vyžaduje pro instalaci disk s tabulkou oddílů GPT. Řešením je převod disku (diskpart → convert gpt, případně mbr2gpt) nebo změna režimu bootu. Pozor: převod pomocí diskpart smaže data."},
+{q:"Může Windows 11 běžet na 32-bitovém procesoru?",o:["Ano, existuje 32-bitová edice Windows 11","Ano, pokud má alespoň 4 GB RAM","Ano, ale jen edice Home","Ne, Windows 11 je dostupný pouze jako 64-bitový systém"],c:[3],e:"Windows 11 existuje jen v 64bitové verzi a vyžaduje kompatibilní 64bitový procesor. 32bitové verze byly u Windows 10 poslední."},
+{q:"Který z uvedených požadavků je typický pro instalaci Windows 11?",o:["Procesor s jedním jádrem a BIOS Legacy","Čip TPM 2.0 a UEFI s podporou Secure Boot","Minimálně 128 GB RAM","Disk vždy ve formátu MBR"],c:[1],e:"Windows 11 vyžaduje mimo jiné TPM 2.0, UEFI se Secure Boot, 64bitový procesor, min. 4 GB RAM a 64 GB úložiště."},
+{q:"K čemu slouží nástroj Sysprep?",o:["K šifrování disku","K vytvoření bootovacího USB","K opravě bootloaderu","K „zobecnění“ nainstalovaného systému (odstranění unikátních údajů) před vytvořením image pro nasazení na více počítačů"],c:[3],e:"Sysprep připraví nainstalovaný Windows na klonování – odstraní jedinečné identifikátory (např. SID, jméno PC), aby se z něj dal vytvořit image pro hromadné nasazení."}
+];
+var i=0,score=0,sel=[],card=document.getElementById("card");
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function render(){
+ var q=Q[i],m=q.t==="m";sel=[];
+ document.getElementById("pb").style.width=(i/Q.length*100)+"%";
+ var h='<div class="meta">Otázka '+(i+1)+' z '+Q.length+'</div><p class="q">'+esc(q.q)+'</p>';
+ if(m)h+='<p class="hint">Vyber všechny správné odpovědi.</p>';
+ q.o.forEach(function(o,k){h+='<label class="opt" id="o'+k+'"><input type="'+(m?"checkbox":"radio")+'" name="a" value="'+k+'"><span><b>'+"ABCDEF"[k]+')</b> '+esc(o)+'</span></label>'});
+ h+='<button id="go" disabled>Vyhodnotit</button>';
+ card.innerHTML=h;
+ card.querySelectorAll("input").forEach(function(inp){inp.onchange=function(){
+  sel=[].slice.call(card.querySelectorAll("input:checked")).map(function(x){return +x.value});
+  q.o.forEach(function(_,k){document.getElementById("o"+k).classList.toggle("sel",sel.indexOf(k)>-1)});
+  document.getElementById("go").disabled=!sel.length}});
+ document.getElementById("go").onclick=check;
+}
+function check(){
+ var q=Q[i],ok=sel.length===q.c.length&&sel.every(function(s){return q.c.indexOf(s)>-1});
+ if(ok)score++;
+ q.o.forEach(function(_,k){var el=document.getElementById("o"+k);el.classList.remove("sel");
+  if(q.c.indexOf(k)>-1)el.classList.add("ok");else if(sel.indexOf(k)>-1)el.classList.add("bad");
+  el.querySelector("input").disabled=true});
+ document.getElementById("go").disabled=true;
+ document.getElementById("box").className="box"+(ok?"":" bad");
+ document.getElementById("mt").textContent=ok?"✔ Správně!":"✘ Špatně";
+ document.getElementById("me").textContent=q.e;
+ document.getElementById("mn").textContent=i<Q.length-1?"Další otázka":"Zobrazit výsledek";
+ document.getElementById("modal").classList.add("show");
+}
+document.getElementById("mn").onclick=function(){
+ document.getElementById("modal").classList.remove("show");
+ i++;i<Q.length?render():end();
+};
+function end(){
+ document.getElementById("pb").style.width="100%";
+ var p=Math.round(score/Q.length*100);
+ card.innerHTML='<div class="res"><div class="meta">Výsledek</div><div class="big">'+score+' / '+Q.length+'</div><p>Úspěšnost '+p+' % – '+(p>=85?"výborně!":p>=60?"dobrá práce, ještě si zopakuj chyby.":"doporučuji si látku projít znovu.")+'</p><button onclick="i=0;score=0;render()">Zkusit znovu</button> <a class="back" href="index.html" style="margin-left:12px">Zpět na obsah</a></div>';
+}
+render();
+</script>
+</body>
+</html>

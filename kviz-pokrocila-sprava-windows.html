@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kvíz – Pokročilá správa OS Windows</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#eef2f7;color:#1c2733;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 50px}
+a.back{color:#0067c0;text-decoration:none;font-size:.95rem}
+h1{font-size:1.5rem;margin:.6rem 0 .3rem}
+.bar{height:8px;background:#d5dde8;border-radius:4px;overflow:hidden;margin:14px 0}
+.bar i{display:block;height:100%;width:0;background:#0067c0;transition:width .3s}
+.card{background:#fff;border-radius:12px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.meta{color:#5b6b7c;font-size:.9rem;margin-bottom:6px}
+.q{font-size:1.15rem;font-weight:600;margin:0 0 14px}
+.hint{font-size:.85rem;color:#0067c0;margin:-8px 0 12px}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border:2px solid #d5dde8;border-radius:9px;margin-bottom:9px;cursor:pointer}
+label.opt:hover{border-color:#7fb2e5}
+label.opt.sel{border-color:#0067c0;background:#eaf3fc}
+label.opt.ok{border-color:#1e8e3e;background:#e6f4ea}
+label.opt.bad{border-color:#d93025;background:#fce8e6}
+label.opt input{margin-top:5px}
+button{font:inherit;font-weight:600;background:#0067c0;color:#fff;border:0;border-radius:8px;padding:11px 22px;cursor:pointer}
+button:disabled{background:#a9b8c8;cursor:not-allowed}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.show{display:flex}
+.box{background:#fff;border-radius:12px;max-width:480px;width:100%;padding:22px;border-top:6px solid #1e8e3e;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.box.bad{border-top-color:#d93025}
+.box h2{margin:0 0 8px;font-size:1.25rem}
+.box p{margin:0 0 16px}
+.res{text-align:center}
+.res .big{font-size:2.6rem;font-weight:700;color:#0067c0}
+.box{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto}
+label.opt span{overflow-wrap:anywhere}
+html{-webkit-text-size-adjust:100%}
+button,label.opt{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (max-width:600px){
+.wrap{padding:14px 10px 40px}
+h1{font-size:1.25rem}
+.card{padding:16px 14px;border-radius:10px}
+.q{font-size:1.05rem}
+label.opt{padding:12px 11px;font-size:.97rem}
+label.opt input{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+#go,.box button{width:100%;padding:13px}
+.modal{align-items:flex-end;padding:0}
+.box{max-width:none;border-radius:14px 14px 0 0;max-height:85vh;max-height:85dvh}
+.res .big{font-size:2.2rem}
+.res button{width:100%;margin-bottom:12px}
+.res a.back{display:block;margin:0!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">← Zpět na obsah</a>
+<h1>Pokročilá správa OS Windows</h1>
+<div class="bar"><i id="pb"></i></div>
+<div class="card" id="card"></div>
+</div>
+<div class="modal" id="modal"><div class="box" id="box"><h2 id="mt"></h2><p id="me"></p><button id="mn">Pokračovat</button></div></div>
+
+<script>
+var Q=[{"q": "Jakým příkazem (v Spustit nebo cmd) otevřeš Správu počítače?", "o": ["services.msc", "devmgmt.msc", "compmgmt.msc", "gpedit.msc"], "c": [2], "e": "compmgmt.msc je konzole, která sdružuje nástroje jako Plánovač úloh, Prohlížeč událostí nebo Správu disků. devmgmt.msc otevře jen Správce zařízení, gpedit.msc místní zásady a services.msc jen Služby."}, {"q": "Které 3 nástroje jsou součástí konzole Správa počítače? (vyber 3)", "o": ["Správa disků", "Plánovač úloh", "Prohlížeč událostí", "Editor registru", "Editor místních zásad skupiny"], "c": [0, 1, 2], "e": "Správa počítače obsahuje i Sdílené složky, Místní uživatele a skupiny, Výkon nebo Správce zařízení. Editor registru (regedit) a gpedit.msc jsou samostatné nástroje, spouštějí se zvlášť.", "t": "m"}, {"q": "K čemu slouží Prohlížeč událostí?", "o": ["Plánuje spouštění skriptů a programů v nastavený čas nebo při určité události v systému", "Spravuje ovladače připojeného hardwaru a umožňuje je aktualizovat nebo vrátit na starší verzi", "Zaznamenává události systému a aplikací (chyby, varování, přihlášení) a pomáhá hledat příčiny potíží", "Zobrazuje aktuální vytížení procesoru, paměti a disku a umožňuje ukončit zatěžující procesy"], "c": [2], "e": "Prohlížeč událostí (eventvwr.msc) čte protokoly systému. Reálné využití CPU a paměti ukáže Správce úloh nebo Výkon, automatické spouštění řeší Plánovač úloh."}, {"q": "Může být změna v Editoru registru riziková?", "o": ["Ne, Windows před uložením změnu ověří a při chybě ji sám automaticky vrátí na původní hodnotu", "Ne, všechny změny v registru platí jen do restartu a po něm se obnoví původní nastavení systému", "Ano, chybná hodnota může způsobit nestabilitu systému, proto se před úpravou exportuje větev nebo vytvoří bod obnovení", "Ano, ale riziko hrozí jen u změn ve větvi HKEY_CURRENT_USER, kde se ukládá nastavení uživatele"], "c": [2], "e": "Registr je databáze nastavení systému, ovladačů a aplikací. Windows změny nekontroluje a nevrací je. Riziko nesou i změny mimo HKCU, protože ty ovlivní celý počítač."}, {"q": "V čem se liší HKEY_USERS od HKEY_CURRENT_CONFIG?", "o": ["HKEY_USERS je aktuální hardwarový profil, HKEY_CURRENT_CONFIG obsahuje profily všech uživatelských účtů", "HKEY_USERS obsahuje jen aktuálně přihlášeného uživatele, HKEY_CURRENT_CONFIG nastavení všech uživatelů", "HKEY_USERS řeší přiřazení typů souborů k programům, HKEY_CURRENT_CONFIG globální nastavení celého počítače", "HKEY_USERS obsahuje profily všech uživatelských účtů, HKEY_CURRENT_CONFIG pak aktuální hardwarový profil"], "c": [3], "e": "HKEY_CURRENT_USER je odkaz na část HKEY_USERS, a to na profil přihlášeného uživatele. Typy souborů řeší HKEY_CLASSES_ROOT."}, {"q": "Aplikace zamrzla a nereaguje. Kde ji natvrdo ukončíš?", "o": ["Správce úloh → karta Služby → Zastavit službu aplikace", "Správce úloh → karta Procesy → Ukončit úlohu", "Správce úloh → karta Po spuštění → Zakázat aplikaci", "Správa počítače → Správce zařízení → Zakázat zařízení"], "c": [1], "e": "Správce úloh (Ctrl+Shift+Esc) umí násilně ukončit proces. Zakázání v Po spuštění jen zabrání příštímu startu s Windows a běžící aplikaci neukončí."}, {"q": "Počítač se pomalu spouští kvůli mnoha programům startujícím s Windows. Kde to nejrychleji vyřešíš?", "o": ["Správce úloh → karta Historie aplikací, kde vidíš spotřebu prostředků a můžeš programy zakázat", "Správce úloh → karta Výkon, kde zakážeš programy zvyšující zatížení procesoru při startu", "Správa počítače → Plánovač úloh, kde smažeš všechny úlohy a programy se při startu nespustí", "Správce úloh → karta Po spuštění, kde vidíš dopad programů na start a můžeš je zakázat"], "c": [3], "e": "Karta Po spuštění ukazuje programy startující s Windows i jejich dopad na start. Výkon jen zobrazuje grafy, programy nespravuje."}, {"q": "V čem se liší účet Administrator od účtu SYSTEM?", "o": ["SYSTEM je běžný uživatelský účet s plným přístupem ke správě, Administrator interní účet služeb OS", "Administrator má právo jen číst nastavení, SYSTEM je účet určený k přihlášení správce na serveru", "Oba účty jsou stejné, SYSTEM se používá po instalaci a Administrator jen v nouzovém režimu", "Administrator je uživatelský účet s plným přístupem ke správě, SYSTEM interní účet OS a služeb bez omezení"], "c": [3], "e": "Administrátor je člověk, který spravuje systém. SYSTEM je účet, pod kterým běží jádro a služby, a má ještě větší oprávnění než běžný administrátor."}, {"q": "Funguje místní účet offline a odesílá se při jeho používání telemetrie?", "o": ["Funguje offline, ale telemetrii odesílá jen účet Microsoft, data místního účtu zpracuje jen počítač", "Funguje plně offline, ale telemetrie systému se může odesílat i nadále, protože není vázaná na typ účtu", "Funguje jen s připojením k internetu, protože při každém přihlášení ověřuje heslo u Microsoftu", "Funguje plně offline a telemetrie se při místním účtu neodesílá nikdy, protože není propojen s cloudem"], "c": [1], "e": "Místní účet ukládá data jen do jednoho počítače a nepotřebuje cloud. Telemetrie je však nastavení systému Windows, takže ji typ účtu sám o sobě nevypíná."}, {"q": "Uživatel smí číst obsah složky Soubory, ale nesmí do ní nic zapisovat. Jaké NTFS oprávnění má?", "o": ["Úpravy (Modify)", "Úplné řízení (Full Control)", "Zápis (Write)", "Čtení (Read)"], "c": [3], "e": "Čtení povolí zobrazit a otevřít soubory. Úpravy a Úplné řízení zapisovat a mazat umožňují, samotný Zápis dovolí vytvářet a měnit obsah. Oprávnění se nastavují na kartě Zabezpečení."}, {"q": "Které 3 tvrzení platí pro Editor místních zásad skupiny (gpedit.msc)? (vyber 3)", "o": ["Nastavuje zásady pro všechny počítače v doméně najednou", "Spouští se příkazem gpedit.msc", "Hodí se pro sdílený PC bez serveru nebo test před nasazením v doméně", "Je ve všech edicích kromě Home", "Jeho nastavení má vždy přednost před doménovými GPO"], "c": [1, 2, 3], "e": "Místní zásady platí jen na jednom počítači. Pro doménu se používá gpmc.msc a doménová GPO se při konfliktu použijí až po místních, takže je přepíšou.", "t": "m"}, {"q": "Počítač je v doméně. Která zásada platí při konfliktu nastavení?", "o": ["Obě platí současně a při konfliktu systém vybere tu, která má kratší název objektu GPO", "Doménová GPO přepíše místní, protože se použije později v pořadí LSDOU (Local → Site → Domain → OU)", "Místní zásada přepíše doménovou, protože se použije jako poslední v pořadí LSDOU (Domain → Site → Local)", "Vždy platí zásada, která byla upravena naposledy, bez ohledu na to, na jaké úrovni je nastavena"], "c": [1], "e": "Pořadí zpracování je Local → Site → Domain → OU. Při rozporu vyhrává pozdější. Z toho plyne, že doménová nebo OU GPO má přednost před místní."}, {"q": "Jaká je definice bodu obnovení (restore point)?", "o": ["Kopie systémového oddílu uložená jako jeden soubor obrazu, z níž lze obnovit celý disk na jiný počítač", "Uložený snímek osobních souborů ve složkách Dokumenty a Plocha, ke kterému se lze vrátit po jejich smazání", "Úplná záloha všech souborů, aplikací a nastavení uživatele na externí disk, ze které lze obnovit i dokumenty", "Uložený snímek stavu systému (systémové soubory, registr, ovladače), k němuž se lze vrátit; osobní soubory nezálohuje"], "c": [3], "e": "Bod obnovení pomáhá po nevydařené změně systému nebo ovladače. Je často ve výchozím stavu vypnutý, proto je dobré jej ručně zapnout."}, {"q": "Jakou roli hraje OneDrive v zálohování?", "o": ["Vytváří úplný obraz systému v cloudu, z něhož lze po poruše obnovit Windows i s aplikacemi a ovladači", "Synchronizuje do cloudu vybrané složky (Plocha, Dokumenty, Obrázky…) a některá nastavení, nezálohuje ale celý systém", "Zálohuje jen nastavení a motivy, osobní soubory ve složkách Plocha a Dokumenty do cloudu neukládá nikdy", "Nahrazuje Historii souborů i bod obnovení, takže při použití OneDrivu už žádné jiné zálohování nepotřebuješ"], "c": [1], "e": "OneDrive chrání osobní soubory před ztrátou počítače. Opravu systému po poruše ale neřeší, na to je bod obnovení, obraz systému nebo WinRE."}, {"q": "Systém se nespustí. Na jaký nástroj se odkážeš?", "o": ["Prohlížeč událostí – ve spuštěném systému najde chybu a automaticky opraví poškozený zaváděcí záznam", "WinRE – např. Oprava spouštění, Obnovení systému, Příkazový řádek (případně nouzový režim)", "Správce úloh – ukončí poškozený proces systému a tím obnoví spouštění Windows bez restartu počítače", "Editor registru – spustí se z Ovládacích panelů a umožní opravit zaváděcí hodnoty při startu systému"], "c": [1], "e": "WinRE (modré menu Advanced options) běží mimo hlavní systém, takže pomůže, i když Windows nenaběhnou. Správce úloh a regedit potřebují funkční systém."}, {"q": "Co dělá v WinRE funkce System Image Recovery?", "o": ["Vrátí systém do posledního bodu obnovení, přičemž ponechá osobní soubory i nově nainstalované programy", "Odinstaluje poslední kvalitativní a funkční aktualizace Windows, které způsobují potíže při startu", "Obnoví Windows z dříve vytvořeného obrazu systému (úplné kopie systému a disku)", "Opraví poškozený zaváděcí záznam a soubory potřebné ke spuštění systému (Start-up Repair)"], "c": [2], "e": "System Image Recovery je jako „nahrání celé kopie“ systému. System Restore používá jen bod obnovení a Uninstall Updates odebere nedávné aktualizace."}, {"q": "Co znamená pipelining a ke kterému nástroji se pojí nejvíc?", "o": ["CMD – výstup příkazu se přes | předá dalšímu příkazu jako objekt s vlastnostmi a metodami", "CMD – příkazy se spouštějí postupně ze souboru .bat a jejich výstup se ukládá do proměnných", "PowerShell – příkazy se spouštějí současně na více počítačích a jejich výstup se sloučí do souboru", "PowerShell – výstup příkazu se přes | předá dalšímu příkazu jako objekt s vlastnostmi"], "c": [3], "e": "Příklad: Get-Process | Sort-Object CPU. CMD umí také rouru, ale předává jen text, PowerShell předává objekty, takže pracuje s vlastnostmi."}, {"q": "Které 3 nástroje z uvedených Windows 11 Home nemá? (vyber 3)", "o": ["Správce úloh", "Připojení do domény", "BitLocker", "Editor registru (regedit)", "Editor místních zásad (gpedit.msc)"], "c": [1, 2, 4], "e": "Home je pro domácí uživatele. Správce úloh a regedit v něm jsou, chybí ale gpedit.msc, BitLocker a možnost připojit počítač do domény.", "t": "m"}, {"q": "Co dělá UAC (řízení uživatelských účtů)?", "o": ["Kontroluje soubory a programy proti známému malwaru a podezřelé soubory sám odstraní nebo zkarantenuje", "Šifruje celý systémový disk a při startu vyžaduje klíč, aby k datům neměla přístup neoprávněná osoba", "Blokuje síťový provoz programů, které nemají povolení, a spravuje pravidla příchozích i odchozích spojení", "Při změnách vyžadujících vyšší práva vyžádá potvrzení či ověření správcem, a brání tak neautorizovaným změnám"], "c": [3], "e": "UAC není antivir. Chrání před tím, aby program (nebo malware) provedl změnu systému bez vědomí uživatele."}, {"q": "Přepsal jsi důležitý dokument a po výměně ovladače se systém chová nestabilně. Co použiješ?", "o": ["Dokument: Nouzový režim; ovladač: Správce úloh, kterým se ovladač odinstaluje a znovu nainstaluje", "Dokument: Historie souborů nebo OneDrive; ovladač: Historie souborů, která vrátí předchozí verzi ovladače", "Dokument: bod obnovení systému; ovladač: Historie souborů nebo verze souboru na OneDrive", "Dokument: Historie souborů nebo OneDrive; ovladač: bod obnovení nebo Vrátit ovladač ve Správci zařízení"], "c": [3], "e": "Bod obnovení osobní soubory nevrací, ty zachrání Historie souborů nebo verze na OneDrive. Problémy s ovladačem řeší bod obnovení, Vrátit ovladač nebo nouzový režim."}];
+var i=0,score=0,sel=[],card=document.getElementById("card");
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function render(){
+ var q=Q[i],m=q.t==="m";sel=[];
+ document.getElementById("pb").style.width=(i/Q.length*100)+"%";
+ var h='<div class="meta">Otázka '+(i+1)+' z '+Q.length+'</div><p class="q">'+esc(q.q)+'</p>';
+ if(m)h+='<p class="hint">Vyber všechny správné odpovědi.</p>';
+ q.o.forEach(function(o,k){h+='<label class="opt" id="o'+k+'"><input type="'+(m?"checkbox":"radio")+'" name="a" value="'+k+'"><span><b>'+"ABCDEF"[k]+')</b> '+esc(o)+'</span></label>'});
+ h+='<button id="go" disabled>Vyhodnotit</button>';
+ card.innerHTML=h;
+ card.querySelectorAll("input").forEach(function(inp){inp.onchange=function(){
+  sel=[].slice.call(card.querySelectorAll("input:checked")).map(function(x){return +x.value});
+  q.o.forEach(function(_,k){document.getElementById("o"+k).classList.toggle("sel",sel.indexOf(k)>-1)});
+  document.getElementById("go").disabled=!sel.length}});
+ document.getElementById("go").onclick=check;
+}
+function check(){
+ var q=Q[i],ok=sel.length===q.c.length&&sel.every(function(s){return q.c.indexOf(s)>-1});
+ if(ok)score++;
+ q.o.forEach(function(_,k){var el=document.getElementById("o"+k);el.classList.remove("sel");
+  if(q.c.indexOf(k)>-1)el.classList.add("ok");else if(sel.indexOf(k)>-1)el.classList.add("bad");
+  el.querySelector("input").disabled=true});
+ document.getElementById("go").disabled=true;
+ document.getElementById("box").className="box"+(ok?"":" bad");
+ document.getElementById("mt").textContent=ok?"✔ Správně!":"✘ Špatně";
+ document.getElementById("me").textContent=q.e;
+ document.getElementById("mn").textContent=i<Q.length-1?"Další otázka":"Zobrazit výsledek";
+ document.getElementById("modal").classList.add("show");
+}
+document.getElementById("mn").onclick=function(){
+ document.getElementById("modal").classList.remove("show");
+ i++;i<Q.length?render():end();
+};
+function end(){
+ document.getElementById("pb").style.width="100%";
+ var p=Math.round(score/Q.length*100);
+ card.innerHTML='<div class="res"><div class="meta">Výsledek</div><div class="big">'+score+' / '+Q.length+'</div><p>Úspěšnost '+p+' % – '+(p>=85?"výborně!":p>=60?"dobrá práce, ještě si zopakuj chyby.":"doporučuji si látku projít znovu.")+'</p><button onclick="i=0;score=0;render()">Zkusit znovu</button> <a class="back" href="index.html" style="margin-left:12px">Zpět na obsah</a></div>';
+}
+render();
+</script>
+</body>
+</html>

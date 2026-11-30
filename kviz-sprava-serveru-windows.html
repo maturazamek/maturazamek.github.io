@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kvíz – Správa serveru v OS Windows</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#eef2f7;color:#1c2733;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 50px}
+a.back{color:#0067c0;text-decoration:none;font-size:.95rem}
+h1{font-size:1.5rem;margin:.6rem 0 .3rem}
+.bar{height:8px;background:#d5dde8;border-radius:4px;overflow:hidden;margin:14px 0}
+.bar i{display:block;height:100%;width:0;background:#0067c0;transition:width .3s}
+.card{background:#fff;border-radius:12px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.meta{color:#5b6b7c;font-size:.9rem;margin-bottom:6px}
+.q{font-size:1.15rem;font-weight:600;margin:0 0 14px}
+.hint{font-size:.85rem;color:#0067c0;margin:-8px 0 12px}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border:2px solid #d5dde8;border-radius:9px;margin-bottom:9px;cursor:pointer}
+label.opt:hover{border-color:#7fb2e5}
+label.opt.sel{border-color:#0067c0;background:#eaf3fc}
+label.opt.ok{border-color:#1e8e3e;background:#e6f4ea}
+label.opt.bad{border-color:#d93025;background:#fce8e6}
+label.opt input{margin-top:5px}
+button{font:inherit;font-weight:600;background:#0067c0;color:#fff;border:0;border-radius:8px;padding:11px 22px;cursor:pointer}
+button:disabled{background:#a9b8c8;cursor:not-allowed}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.show{display:flex}
+.box{background:#fff;border-radius:12px;max-width:480px;width:100%;padding:22px;border-top:6px solid #1e8e3e;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.box.bad{border-top-color:#d93025}
+.box h2{margin:0 0 8px;font-size:1.25rem}
+.box p{margin:0 0 16px}
+.res{text-align:center}
+.res .big{font-size:2.6rem;font-weight:700;color:#0067c0}
+.box{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto}
+label.opt span{overflow-wrap:anywhere}
+html{-webkit-text-size-adjust:100%}
+button,label.opt{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (max-width:600px){
+.wrap{padding:14px 10px 40px}
+h1{font-size:1.25rem}
+.card{padding:16px 14px;border-radius:10px}
+.q{font-size:1.05rem}
+label.opt{padding:12px 11px;font-size:.97rem}
+label.opt input{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+#go,.box button{width:100%;padding:13px}
+.modal{align-items:flex-end;padding:0}
+.box{max-width:none;border-radius:14px 14px 0 0;max-height:85vh;max-height:85dvh}
+.res .big{font-size:2.2rem}
+.res button{width:100%;margin-bottom:12px}
+.res a.back{display:block;margin:0!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">← Zpět na obsah</a>
+<h1>Správa serveru v OS Windows</h1>
+<div class="bar"><i id="pb"></i></div>
+<div class="card" id="card"></div>
+</div>
+<div class="modal" id="modal"><div class="box" id="box"><h2 id="mt"></h2><p id="me"></p><button id="mn">Pokračovat</button></div></div>
+
+<script>
+var Q=[
+{q:"Jaký je hlavní rozdíl mezi Server Core a Desktop Experience?",o:["Server Core nemá klasickou plochu (ovládá se přes příkazový řádek/PowerShell, SConfig), Desktop Experience má GUI a Server Manager","Server Core je starší verze systému, Desktop Experience novější","Server Core nelze použít na virtuálním stroji","Desktop Experience má menší nároky a menší plochu pro útoky"],c:[0],e:"Jde o instalační variantu, ne o verzi. Server Core má méně komponent, tedy menší nároky i méně možností útoku. Desktop Experience nabízí okna a Server Manager."},
+{q:"Co definuje edici Windows Serveru (např. Standard, Datacenter)?",o:["Jazyk instalace","Sada funkcí a licenční podmínky stejné verze systému","Číslo verze (2019, 2022…)","Způsob ovládání (CLI / GUI)"],c:[1],e:"Edice je varianta stejné verze, která se liší funkcemi a licencí. Způsob ovládání určuje instalační možnost (Core / Desktop Experience)."},
+{q:"Kde se nejvíce vyplatí edice Datacenter?",o:["Na školním PC žáka","U malého souborového serveru v malé firmě","Při provozu mnoha virtuálních serverů na jednom fyzickém stroji","Pouze na serveru bez síťového připojení"],c:[2],e:"Datacenter je určena pro vysoce virtualizovaná prostředí. Pro běžný server ve škole nebo menší firmě stačí Standard."},
+{q:"Proč má server obvykle statickou (pevnou) IP adresu?",o:["Aby nemohl používat DNS","Aby klienti server vždy našli na stejné adrese","Protože DHCP server neumí přidělovat adresy serverům","Aby měl server rychlejší procesor"],c:[1],e:"Služby (DNS, AD DS, DHCP, sdílení) musí být dostupné na stálé adrese. Kdyby se adresa po vypršení lease změnila, klienti by službu nenašli."},
+{q:"Jak se liší IPv4 a IPv6?",o:["IPv4 má 128 bitů zapsaných hexadecimálně, IPv6 32 bitů","IPv4 má 32 bitů (4 oktety), IPv6 má 128 bitů (8 skupin hexadecimálně) a používá multicast místo broadcastu","Liší se jen způsobem zápisu, adresní prostor mají stejný","IPv6 používá broadcast a IPv4 multicast"],c:[1],e:"IPv6 vznikl kvůli nedostatku IPv4 adres. Má 128 bitů, hexadecimální zápis (zkrácení :: jen jednou) a broadcast nahrazuje multicast."},
+{q:"Která z těchto IPv4 adres je soukromá (privátní)?",o:["172.32.0.1","192.169.1.1","11.0.0.1","172.20.5.1"],c:[3],e:"Soukromé rozsahy jsou 10.0.0.0/8, 172.16.0.0/12 (172.16–172.31) a 192.168.0.0/16. Adresa 172.20.5.1 do 172.16.0.0/12 patří, ostatní ne."},
+{q:"K čemu slouží na DHCP serveru scope a rezervace?",o:["Scope je rozsah adres k přidělování, rezervace zajistí konkrétnímu zařízení (podle MAC) stále stejnou IP","Scope zálohuje DHCP server, rezervace jej autorizuje v doméně","Scope přiděluje DNS záznamy, rezervace maže lease","Scope určuje jméno domény, rezervace rozsah brány"],c:[0],e:"Scope je rozsah adres (např. .100–.199). Rezervace se hodí třeba pro tiskárnu, která má mít vždy stejnou adresu, ale zůstat spravovaná z DHCP."},
+{q:"Jaké je správné pořadí zpráv při získání IPv4 adresy z DHCP (DORA)?",o:["Offer → Discover → ACK → Request","Request → Offer → Discover → ACK","Discover → Offer → Request → ACK","Discover → Request → Offer → ACK"],c:[2],e:"Klient hledá server (Discover), server nabídne adresu (Offer), klient o ni požádá (Request) a server potvrdí (ACK)."},
+{q:"Klient má adresu 169.254.12.7. Co to znamená?",o:["Je to běžná adresa přidělená DHCP serverem","DHCP neodpověděl a Windows použil APIPA; je třeba zkontrolovat DHCP, připojení a VLAN","Klient je nastavený na loopback","Klient získal adresu z internetu"],c:[1],e:"APIPA přidělí 169.254.x.x/16, komunikovat lze jen s dalšími APIPA klienty na stejné síti. Internet přes ni běžně nefunguje."},
+{q:"Jaký je rozdíl mezi DNS záznamem A a AAAA?",o:["A je alias, AAAA je poštovní záznam","A přiřadí názvu IPv4 adresu, AAAA IPv6 adresu","A je pro vnitřní síť, AAAA pro internet","A přiřadí názvu IPv6, AAAA IPv4 adresu"],c:[1],e:"A = IPv4, AAAA = IPv6 (čtyřnásobná délka adresy). Alias vytváří CNAME, poštu určuje MX."},
+{q:"Co je forward a reverse lookup v DNS?",o:["Forward hledá jméno podle IP, reverse IP podle jména","Forward vyhledá IP podle jména, reverse jméno podle IP (záznam PTR v reverzní zóně)","Forward je pro IPv4, reverse pro IPv6","Oba dělají totéž, liší se jen portem"],c:[1],e:"Forward lookup překládá jméno na IP (A/AAAA). Reverse lookup hledá jméno podle IP pomocí PTR záznamů v reverzní zóně."},
+{q:"Které 3 z uvedených jsou role Windows Serveru? (vyber 3)",t:"m",o:["AD DS","DHCP Server","File Server","Server Manager","PowerShell"],c:[0,1,2],e:"Role určují, co server v síti dělá (účty, adresy, soubory). Server Manager a PowerShell jsou nástroje pro správu, ne role."},
+{q:"Proč je v síti potřeba řadič domény (DC) a co dělá?",o:["Přiděluje IP adresy klientům","Jen zálohuje soubory uživatelů","Ověřuje uživatele (např. Kerberos) a uchovává centrální adresář AD DS s účty, počítači a skupinami","Slouží pouze jako DNS cache"],c:[2],e:"Řadič domény je server s AD DS. Ověřuje přihlášení a centrálně spravuje účty a zásady. Po instalaci role je nutné server povýšit (Promote) na DC."},
+{q:"Jaký je rozdíl mezi pracovní skupinou a doménou?",o:["Ve skupině se účty spravují centrálně, v doméně na každém PC zvlášť","V doméně se účty a pravidla spravují centrálně v AD, v pracovní skupině každé PC spravuje vlastní účty","Doména se hodí jen pro 2–3 počítače","Mezi nimi není žádný rozdíl"],c:[1],e:"Pracovní skupina se hodí pro malý počet samostatných PC. V doméně se uživatel přihlásí jedním účtem na různých počítačích."},
+{q:"Co je OU (organizační jednotka) v Active Directory?",o:["Složka pro objekty, umožňuje cílit GPO a delegovat správu","Typ DNS záznamu","Druh licence Windows Serveru","Název síťového rozhraní"],c:[0],e:"OU seskupuje uživatele, počítače a skupiny. Díky ní lze na část domény (např. Žáci) navázat GPO nebo delegovat práva."},
+{q:"Jaký nástroj spravuje doménové GPO a které příkazy je obnoví/zkontrolují?",o:["gpedit.msc spravuje doménová GPO, gpresult obnoví zásady","gpmc.msc spravuje doménová GPO; gpupdate /force je obnoví a gpresult /r ukáže použité","dsa.msc spravuje GPO, gpupdate ukáže použité zásady","gpmc.msc upravuje jen lokální zásady na jednom PC"],c:[1],e:"gpedit.msc upravuje jen lokální zásady jednoho PC. Doménová GPO se spravují v gpmc.msc, obnova je gpupdate /force, kontrola gpresult /r."},
+{q:"Jaký je rozdíl mezi Computer Configuration a User Configuration v GPO?",o:["Computer platí pro PC bez ohledu na přihlášeného uživatele, User se vztahuje na konkrétní uživatele","Computer platí jen na serverech, User jen na klientech","Computer se aplikuje jen při přihlášení, User jen při startu","Oba jsou totožné"],c:[0],e:"Computer Configuration řeší např. firewall nebo aktualizace. User Configuration např. plochu, síťové disky nebo omezení aplikací."},
+{q:"V jakém pořadí se uplatňují Group Policy (LSDOU)?",o:["Domain → Site → OU → Local","OU → Domain → Site → Local","Local → Site → Domain → OU","Site → Local → OU → Domain"],c:[2],e:"LSDOU = Local, Site, Domain, OU. Zásady se postupně skládají a při konfliktu obvykle vyhraje pozdější (OU)."},
+{q:"Doména povolí Ovládací panely, ale GPO na OU „Žáci“ je zakáže. Co platí pro žáka v OU Žáci?",o:["Povoleno – vyhrává doména","Zákaz – OU se zpracuje později a přepíše doménu","Zásady se vyruší a platí výchozí stav","Povoleno, protože Local se zpracuje první"],c:[1],e:"Díky LSDOU vyhrává při konfliktu pozdější zásada (OU). Změnit to může Enforced u zásady vyšší úrovně."},
+{q:"Jaká je síť, broadcast a počet použitelných adres pro 192.168.10.37/26?",o:["Síť 192.168.10.0, broadcast 192.168.10.63, 62 hostů","Síť 192.168.10.0, broadcast 192.168.10.255, 254 hostů","Síť 192.168.10.32, broadcast 192.168.10.63, 30 hostů","Síť 192.168.10.64, broadcast 192.168.10.127, 62 hostů"],c:[0],e:"/26 má 6 bitů hostů, tedy bloky po 64 (.0, .64, .128, .192). 37 leží v bloku 0–63, hostů je 64 − 2 = 62."},
+{q:"Praktická úloha: Na serveru bez plochy (Server Core) potřebuješ změnit název počítače a nastavit IP adresu. Co použiješ?",o:["Server Manager v Desktop Experience na tomtéž serveru","gpedit.msc přímo na Server Core","Nástroj SConfig nebo PowerShell (případně vzdálenou správu přes Server Manager, RSAT či Windows Admin Center)","Klasický Ovládací panel Windows"],c:[2],e:"Server Core nemá plochu, a proto se konfiguruje příkazovou řádkou. SConfig nabízí textové menu pro základní nastavení (název, IP, aktualizace, vzdálená správa), případně PowerShell nebo vzdálená správa z jiného PC."},
+{q:"Praktická úloha: Klient v doméně se dostane na internet, ale nepřihlásí se do domény („řadič domény nelze najít“). Ipconfig /all ukazuje DNS 8.8.8.8. Co je nejpravděpodobnější příčina?",o:["Klient nemá správnou masku podsítě /24","Klient používá veřejný DNS místo interního, který zná záznamy (SRV) řadiče domény","Řadič domény nemá nainstalovanou roli Print Server","Klient má adresu z APIPA rozsahu"],c:[1],e:"Veřejný DNS neví nic o interních záznamech domény. Klient musí používat interní DNS (často na řadiči domény), aby našel SRV záznamy DC. Internet přitom díky veřejnému DNS funguje. Ověří se nslookup a ipconfig /all."},
+{q:"Praktická úloha: Škola chce, aby se všem žákům v OU Žáci automaticky připojila sdílená tiskárna. Jaké řešení odpovídá postupu z prezentace?",o:["Na každém PC ručně nainstalovat tiskárnu a ovladač","Přidat roli Print and Document Services (Print Server), tiskárnu sdílet a připojit ji pomocí GPO na OU Žáci","Použít jen lokální zásady gpedit.msc na jednom PC","Nastavit tiskárně rezervaci v DHCP a tím ji připojit všem"],c:[1],e:"Tiskárnu se centrálně sdílí na tiskovém serveru (printmanagement.msc) a GPO ji připojí všem uživatelům v dané OU. Rezervace v DHCP pomůže jen tomu, aby tiskárna měla stále stejnou IP, ale nic nepřipojí."},
+{q:"Jaký je rozdíl mezi plnou, přírůstkovou a rozdílovou zálohou?",o:["Plná ukládá jen změny, přírůstková vše vybrané, rozdílová jen nové soubory","Plná kopíruje vše vybrané, přírůstková ukládá změny od poslední zálohy a rozdílová změny od poslední plné zálohy","Přírůstková a rozdílová jsou totéž, liší se jen názvem","Plná záloha se dělá jen na Server Core"],c:[1],e:"Plná záloha kopíruje vše vybrané. Přírůstková ukládá změny od poslední zálohy (jakékoli), rozdílová změny od poslední plné. Rozdílová je tedy při obnově jednodušší, ale postupně roste."},
+{q:"Co znamená pravidlo zálohování 3–2–1?",o:["3 zálohy denně, 2 týdně, 1 měsíčně","3 kopie dat (originál + dvě kopie) na 2 druzích médií, z toho 1 kopie mimo lokalitu","3 servery, 2 disky, 1 záložní UPS","3 hesla, 2 správci, 1 záložní účet"],c:[1],e:"Pravidlo 3–2–1: originál a dvě kopie, dva různé druhy médií a jedna kopie mimo lokalitu (např. server, NAS a bezpečná vzdálená záloha). Chrání před selháním disku i před požárem nebo krádeží."},
+{q:"Co zálohuje Windows Server Backup (wbadmin) v režimu System State a proč je důležitý na řadiči domény?",o:["Jen uživatelské dokumenty ve složce Dokumenty","Systémová data včetně Active Directory; bez ní nejde obnovit AD po poškození řadiče domény","Pouze nastavení tiskáren","Jen snapshot virtuálního stroje, který je nezávislou zálohou"],c:[1],e:"System State obsahuje systémová data včetně AD na řadiči domény. Snapshot virtuálního stroje sám o sobě není nezávislá záloha a obnovu je navíc potřeba pravidelně zkoušet."}
+];
+var i=0,score=0,sel=[],card=document.getElementById("card");
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function render(){
+ var q=Q[i],m=q.t==="m";sel=[];
+ document.getElementById("pb").style.width=(i/Q.length*100)+"%";
+ var h='<div class="meta">Otázka '+(i+1)+' z '+Q.length+'</div><p class="q">'+esc(q.q)+'</p>';
+ if(m)h+='<p class="hint">Vyber všechny správné odpovědi.</p>';
+ q.o.forEach(function(o,k){h+='<label class="opt" id="o'+k+'"><input type="'+(m?"checkbox":"radio")+'" name="a" value="'+k+'"><span><b>'+"ABCDEF"[k]+')</b> '+esc(o)+'</span></label>'});
+ h+='<button id="go" disabled>Vyhodnotit</button>';
+ card.innerHTML=h;
+ card.querySelectorAll("input").forEach(function(inp){inp.onchange=function(){
+  sel=[].slice.call(card.querySelectorAll("input:checked")).map(function(x){return +x.value});
+  q.o.forEach(function(_,k){document.getElementById("o"+k).classList.toggle("sel",sel.indexOf(k)>-1)});
+  document.getElementById("go").disabled=!sel.length}});
+ document.getElementById("go").onclick=check;
+}
+function check(){
+ var q=Q[i],ok=sel.length===q.c.length&&sel.every(function(s){return q.c.indexOf(s)>-1});
+ if(ok)score++;
+ q.o.forEach(function(_,k){var el=document.getElementById("o"+k);el.classList.remove("sel");
+  if(q.c.indexOf(k)>-1)el.classList.add("ok");else if(sel.indexOf(k)>-1)el.classList.add("bad");
+  el.querySelector("input").disabled=true});
+ document.getElementById("go").disabled=true;
+ document.getElementById("box").className="box"+(ok?"":" bad");
+ document.getElementById("mt").textContent=ok?"✔ Správně!":"✘ Špatně";
+ document.getElementById("me").textContent=q.e;
+ document.getElementById("mn").textContent=i<Q.length-1?"Další otázka":"Zobrazit výsledek";
+ document.getElementById("modal").classList.add("show");
+}
+document.getElementById("mn").onclick=function(){
+ document.getElementById("modal").classList.remove("show");
+ i++;i<Q.length?render():end();
+};
+function end(){
+ document.getElementById("pb").style.width="100%";
+ var p=Math.round(score/Q.length*100);
+ card.innerHTML='<div class="res"><div class="meta">Výsledek</div><div class="big">'+score+' / '+Q.length+'</div><p>Úspěšnost '+p+' % – '+(p>=85?"výborně!":p>=60?"dobrá práce, ještě si zopakuj chyby.":"doporučuji si látku projít znovu.")+'</p><button onclick="i=0;score=0;render()">Zkusit znovu</button> <a class="back" href="index.html" style="margin-left:12px">Zpět na obsah</a></div>';
+}
+render();
+</script>
+</body>
+</html>
